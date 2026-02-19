@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polypocket — Progression vers 50k$</title>
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --surface: #ffffff;
+            --text: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --border: rgba(0,0,0,0.08);
+            --blue: #0071e3;
+            --green: #34c759;
+            --red: #ff3b30;
+            --orange: #ff9f0a;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #1d1d1f;
+                --surface: #2d2d2f;
+                --text: #f5f5f7;
+                --text-secondary: #a1a1a6;
+                --border: rgba(255,255,255,0.1);
+            }
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            font-size: 15px;
+            line-height: 1.47;
+        }
+        .header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .header h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+        .header p { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); }
+        .main { padding: 24px 32px 48px; max-width: 720px; margin: 0 auto; }
+        .config-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .config-bar label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+        .config-bar input {
+            flex: 1;
+            min-width: 180px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+        .config-bar button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background: var(--blue);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .config-bar button:hover { opacity: 0.9; }
+        .progression-section { margin-bottom: 28px; }
+        .progression-ring-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 24px;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .progression-ring-outer { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+        .progression-ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--green) 0deg var(--ring-deg, 0deg), var(--border) var(--ring-deg, 360deg));
+        }
+        .progression-ring-inner {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .progression-streak {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--surface);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .progression-path { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .path-node {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--border);
+            color: var(--text-secondary);
+        }
+        .path-node.unlocked { background: var(--green); color: #fff; }
+        .path-node.next { background: var(--blue); color: #fff; border: 2px solid var(--text); }
+        .section-title { font-size: 17px; font-weight: 600; margin: 0 0 12px; color: var(--text); }
+        .milestone-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+        .milestone-row.unlocked { border-color: var(--green); }
+        .milestone-row .check { color: var(--green); font-weight: bold; }
+        .challenge-bar-wrap { margin-bottom: 12px; }
+        .challenge-bar-wrap .label { font-size: 13px; margin-bottom: 4px; color: var(--text-secondary); }
+        .challenge-bar {
+            height: 10px;
+            border-radius: 5px;
+            background: var(--border);
+            overflow: hidden;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+        .empty-state-hint { margin-top: 12px; font-size: 13px; opacity: 0.85; }
+        .empty-state code { font-family: monospace; background: var(--border); padding: 2px 6px; border-radius: 4px; }
+        .btn-refresh {
+            margin-top: 16px;
+            padding: 10px 18px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-refresh:hover { background: var(--border); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Polypocket</h1>
+        <p>Ta progression vers 50k$ realized — milestones, défis, streak.</p>
+    </header>
+    <div class="main">
+        <div class="config-bar">
+            <label for="api-base">URL de l’API (serveur dashboard) :</label>
+            <input type="url" id="api-base" placeholder="https://ton-serveur:8000" />
+            <button type="button" id="btn-save-api">Enregistrer</button>
+        </div>
+        <div id="progression-container">
+            <div id="progression-loading">Chargement…</div>
+        </div>
+    </div>
+    <script>
+        const STORAGE_KEY = 'polypocket_api_base';
+
+        function getApiBase() {
+            try {
+                return (localStorage.getItem(STORAGE_KEY) || '').trim().replace(/\/+$/, '');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function setApiBase(url) {
+            try {
+                localStorage.setItem(STORAGE_KEY, (url || '').trim().replace(/\/+$/, ''));
+            } catch (e) {}
+        }
+
+        document.getElementById('api-base').value = getApiBase();
+        document.getElementById('btn-save-api').onclick = function () {
+            var url = document.getElementById('api-base').value.trim().replace(/\/+$/, '');
+            setApiBase(url);
+            loadAndRenderProgression();
+        };
+
+        async function loadAndRenderProgression() {
+            var container = document.getElementById('progression-container');
+            var loading = document.getElementById('progression-loading');
+            if (!container) return;
+            if (loading) loading.textContent = 'Chargement…';
+
+            var apiBase = getApiBase();
+            if (!apiBase) {
+                container.innerHTML =
+                    '<div class="empty-state">' +
+                    'Configure l’URL de ton serveur dashboard ci-dessus (ex. <code>https://mon-vps:8000</code>), puis clique sur Enregistrer.<br>' +
+                    '<span class="empty-state-hint">Le serveur doit exposer <code>GET /api/gamification</code> (lance <code>python scripts/serve_dashboard.py</code> sur ta machine ou ton VPS).</span>' +
+                    '</div>';
+                return;
+            }
+
+            try {
+                var r = await fetch(apiBase + '/api/gamification', { mode: 'cors' }).catch(function () { return null; });
+                var data = r && r.ok ? await r.json() : null;
+                if (!data) {
+                    container.innerHTML =
+                        '<div class="empty-state">Impossible de charger les données.<br>' +
+                        '<span class="empty-state-hint">Vérifie l’URL de l’API et que le serveur autorise CORS. Puis <button class="btn-refresh" onclick="loadAndRenderProgression()">Réessayer</button></span></div>';
+                    return;
+                }
+                renderProgressionView(data, container);
+            } catch (e) {
+                container.innerHTML =
+                    '<div class="empty-state">Erreur : ' + (e && e.message ? e.message : 'réseau') + '.<br>' +
+                    '<button class="btn-refresh" onclick="loadAndRenderProgression()">Réessayer</button></div>';
+            }
+        }
+
+        function renderProgressionView(data, container) {
+            var state = data.state || {};
+            var milestonesConfig = data.milestones_config || {};
+            var challengesConfig = data.challenges_config || {};
+            var nextRealized = data.next_realized_milestone || null;
+            var unlockedIds = new Set((state.unlocked_milestones || []).map(function (m) { return m.id; }));
+            var streakDays = state.streak_days || 0;
+
+            var html = '';
+            html += '<div class="progression-section progression-ring-wrap">';
+            html += '<div class="progression-ring-outer"><div class="progression-ring" style="--ring-deg: ' + (nextRealized ? (nextRealized.progress_pct || 0) * 3.6 : 0) + 'deg"></div><div class="progression-ring-inner">';
+            if (nextRealized) {
+                html += '<span style="font-size:18px;font-weight:600">' + (nextRealized.current != null ? '$' + Number(nextRealized.current).toFixed(0) : '—') + '</span>';
+                html += '<span style="font-size:12px;color:var(--text-secondary)">/ $' + Number(nextRealized.threshold_usd || 0).toLocaleString() + '</span>';
+            } else {
+                html += '<span style="font-size:16px;font-weight:600">50k$</span>';
+                html += '<span style="font-size:12px;color:var(--green)">Objectif atteint</span>';
+            }
+            html += '</div></div>';
+            html += '<div class="progression-streak">🔥 ' + streakDays + ' jour' + (streakDays !== 1 ? 's' : '') + '</div>';
+            html += '</div>';
+
+            var ladder = milestonesConfig.realized_pnl_ladder || [];
+            html += '<div class="progression-section"><div class="section-title">Parcours vers 50k$</div><div class="progression-path">';
+            ladder.forEach(function (m, i) {
+                var isUnlocked = unlockedIds.has(m.id);
+                var isNext = !isUnlocked && nextRealized && nextRealized.id === m.id;
+                html += '<div class="path-node ' + (isUnlocked ? 'unlocked' : '') + (isNext ? ' next' : '') + '" title="' + (m.title || '') + '">' + (isUnlocked ? '✓' : (i + 1)) + '</div>';
+            });
+            html += '</div></div>';
+
+            html += '<div class="progression-section"><div class="section-title">Milestones</div>';
+            var allMilestones = (milestonesConfig.realized_pnl_ladder || []).concat(milestonesConfig.redeems || []).concat(milestonesConfig.capital_preserved || []).concat(milestonesConfig.return_to_green || []);
+            allMilestones.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+            allMilestones.forEach(function (m) {
+                var u = (state.unlocked_milestones || []).find(function (x) { return x.id === m.id; });
+                html += '<div class="milestone-row ' + (u ? 'unlocked' : '') + '">';
+                html += u ? '<span class="check">✓</span>' : '<span style="color:var(--text-secondary)">○</span>';
+                html += '<span>' + (m.title || m.id) + '</span>';
+                if (u && u.unlocked_at) html += '<span style="font-size:12px;color:var(--text-secondary);margin-left:auto">' + (u.unlocked_at.split('T')[0] || '') + '</span>';
+                html += '</div>';
+            });
+            html += '</div>';
+
+            var challengesProgress = state.challenges_progress || {};
+            var challenges = challengesConfig.challenges || [];
+            if (challenges.length > 0) {
+                html += '<div class="progression-section"><div class="section-title">Défis</div>';
+                challenges.forEach(function (ch) {
+                    var prog = challengesProgress[ch.id] || {};
+                    var pct = prog.progress_pct != null ? Math.min(100, prog.progress_pct) : 0;
+                    html += '<div class="challenge-bar-wrap"><div class="label">' + (prog.title || ch.title || ch.id) + '</div>';
+                    html += '<div class="challenge-bar"><div style="width:' + pct + '%;height:100%;background:var(--green);border-radius:5px"></div></div>';
+                    html += '<div style="font-size:12px;color:var(--text-secondary);margin-top:2px">' + (prog.current != null ? prog.current : 0) + ' / ' + (prog.target != null ? prog.target : 1) + '</div></div>';
+                });
+                html += '</div>';
+            }
+
+            html += '<p style="margin-top:24px"><button class="btn-refresh" onclick="loadAndRenderProgression()">Rafraîchir</button></p>';
+            container.innerHTML = html;
+        }
+
+        if (getApiBase()) loadAndRenderProgression();
+        else document.getElementById('progression-container').innerHTML = '<div class="empty-state">Saisis l’URL de ton API ci-dessus et clique sur Enregistrer.</div>';
+    </script>
+</body>
+</html>
